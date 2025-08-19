@@ -131,55 +131,33 @@ const Cart = () => {
   };
 
   const handleUpiGateway = async () => {
-    const generateTransactionNumber = () => {
-      return Math.floor(100000000000 + Math.random() * 900000000000).toString();
-    };
-    const transactionNumber = generateTransactionNumber();
-    console.log("call UPI_GATEWAY");
-
-    const payload = {
-      key: "9b1e7b48-9637-44e3-a1ac-62ce35819d24",
-      client_txn_id: transactionNumber,
-      amount: totalPrice,
-      p_info: "Product Name",
-      customer_name: address.fullname,
-      customer_email: "jondoe@gmail.com",
-      customer_mobile: address.mobile,
-      redirect_url: "http://google.com",
-      udf1: "user defined field 1",
-      udf2: "user defined field 2",
-      udf3: "user defined field 3",
-    };
-
     try {
-      const response = await fetch("https://api.ekqr.in/api/v2/create_order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-      console.log("data", data);
-
-      if (response.ok) {
-        console.log("Payment Init Response:", data);
-
-        // Redirect user to UPI payment URL if provided
-        if (data?.data?.upi_url) {
-          window.location.href = data.data.upi_url;
-        } else {
-          alert("UPI URL not found in response.");
+      setLoading(true);
+      const { data } = await axios.post(
+        `${process.env.REACT_APP_PHONEPE_NODE_URL}/api/upi/create-order`,
+        {
+          amount: 20,
+          customerName: "siddharth",
+          customerEmail: "sid@gmail.com",
+          customerMobile: "9737360050",
+          udf1: "web",
         }
-      } else {
-        console.error("Error from UPI Gateway:", data);
-        alert(
-          "Failed to create UPI order: " + (data.message || "Unknown error")
-        );
+      );
+      console.log(data, "data--------------->");
+
+      if (!data?.status)
+        throw new Error(data?.message || "Create order failed");
+      // Preferred web flow: redirect to hosted URL:
+      if (data.paymentUrl) {
+        window.location.href = data.paymentUrl;
+        return;
       }
-    } catch (error) {
-      console.error("Network Error:", error);
+      // If you prefer showing deep links in a modal:
+      // openModalWithIntentLinks(data.upiIntent)
+    } catch (e) {
+      alert(e.message || "Payment init failed");
+    } finally {
+      setLoading(false);
     }
   };
 
