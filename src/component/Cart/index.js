@@ -152,7 +152,7 @@ const Cart = () => {
     };
 
     try {
-      const response = await fetch("https://api.ekqr.in/api/create_order", {
+      const response = await fetch("https://api.ekqr.in/api/v2/create_order", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
